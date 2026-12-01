@@ -36,6 +36,12 @@ Unstudio removes both. On a 48k-token chat: layout per key 30–90 ms → ~1 ms,
 - Sources and search suggestions become one row of chips.
 - Code execution panels are slim pills; an opened result scrolls inside.
 
+**Model in the header.** A chip next to the chat title shows which model is answering. Click it to open the run settings.
+
+**Run settings stay closed.** AI Studio opens the side panel on every chat. Unstudio closes it until you open it yourself.
+
+**Recent chats where you need them.** A new chat shows your 8 latest chats instead of the marketing carousel. The side menu lists your recent chats right under Playground and History, like other chat apps do. Clicks open chats without a page reload.
+
 **One-line composer:** `[+] [tools] text… [mic] [send]`. The tool chips are gone, and Run is a round button.
 
 **Tools on by default.** A new chat starts with Code execution, Grounding with Google Search and URL context. You choose the set in the settings.
@@ -67,7 +73,7 @@ Shortcuts work in any keyboard layout. On macOS use Option.
 
 ## How it works
 
-Almost everything is CSS. Sending, files, the mic and model settings stay native. The JavaScript only folds reasoning, adds the settings button and sets the default tools. It never reads or sends your chats.
+Almost everything is CSS. Sending, files, the mic and model settings stay native. The JavaScript folds reasoning, adds the settings button, sets the default tools, and loads your chat list (titles and dates only) from AI Studio's own API, with the same headers the page uses. Nothing is sent anywhere else. There is no tracking and no third-party server.
 
 ## License
 

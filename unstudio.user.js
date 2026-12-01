@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Unstudio
 // @namespace    https://github.com/egorrko/unstudio
-// @version      0.7.1
+// @version      0.8.0
 // @description  AI Studio, unbothered. More text, less chrome, no typing lag (200 ms → 3 ms per key), folded reasoning, clean mode, hotkeys.
 // @author       egorrko
 // @match        https://aistudio.google.com/*
@@ -216,6 +216,41 @@ html.aif-silent xap-inline-dialog-container[aria-label="Tools menu"] { opacity: 
   .chat-turn-container.model, .chat-turn-container.user { padding-left: 2px !important; padding-right: 2px !important; }
 }
 /* =========================================================
+   8. MODEL CHIP, HOME, RECENT CHATS IN NAV
+   ========================================================= */
+.aif-model { flex: none; max-width: 200px; height: 24px; padding: 0 10px; border-radius: 12px; border: 0; background: var(--aif-bg2); color: var(--aif-dim); font-family: inherit; font-size: 12px; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.aif-model:hover { color: var(--aif-fg); }
+@media (max-width: 720px) { .aif-model { max-width: 110px; padding: 0 8px; } }
+
+/* new chat: drop the marketing (showcase carousel, starters) for recent chats */
+ms-zero-state.aif-home-on ms-model-empty-state { display: none !important; }
+ms-zero-state.aif-home-on .main-content-container { display: flex !important; align-items: center; justify-content: center; }
+.aif-home { width: 100%; max-width: min(560px, 100%); box-sizing: border-box; padding: 16px var(--aif-side); color: var(--aif-fg); font-family: inherit; }
+.aif-home h2 { margin: 0 0 4px; font-size: 22px; font-weight: 500; }
+.aif-home .aif-sub { margin: 0 0 18px; color: var(--aif-dim); font-size: 13px; }
+.aif-home .aif-label { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 6px; padding: 0 10px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--aif-dim); }
+.aif-home .aif-label a { text-decoration: none !important; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--aif-accent); text-decoration: none; }
+.aif-chat-link { display: flex; align-items: baseline; gap: 12px; padding: 8px 10px; border-radius: 10px; color: var(--aif-fg) !important; text-decoration: none !important; font-size: 14px; font-weight: 400; }
+.aif-chat-link:hover, .aif-chat-link.aif-current { background: var(--aif-bg2); }
+.aif-chat-link .aif-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aif-chat-link .aif-ago { flex: none; font-size: 12px; color: var(--aif-dim); }
+.aif-home .aif-hint { margin-top: 18px; padding: 0 10px; font-size: 12px; color: var(--aif-dim); }
+.aif-home .aif-hint kbd { font: 11px ui-monospace, monospace; padding: 1px 5px; border-radius: 4px; background: var(--aif-bg2); color: var(--aif-fg); }
+@media (max-width: 720px) { .aif-home h2 { font-size: 19px; } .aif-home .aif-sub { margin-bottom: 12px; } .aif-home .aif-hint { display: none; } }
+
+/* left nav: recent chats right under Playground / History, the rest below */
+.v3-left-nav ms-nav-items-main-v2 { display: flex !important; flex-direction: column !important; }
+.v3-left-nav ms-nav-items-main-v2 > * { order: 2; }
+.v3-left-nav ms-nav-items-main-v2 > :nth-child(-n+2) { order: 0; }
+.v3-left-nav ms-nav-items-main-v2 > .aif-nav-recent { order: 1; }
+.aif-nav-recent { margin: 6px 0 4px; }
+.aif-nav-recent .aif-label { padding: 6px 16px 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--aif-dim); }
+.aif-nav-recent .aif-chat-link { margin: 0 8px; padding: 6px 8px; font-size: 13px; }
+.aif-nav-recent .aif-chat-link .aif-ago { display: none; }
+.v3-left-nav.collapsed .aif-nav-recent, .v3-left-nav:not(.collapsed) .aif-nav-recent:empty { display: none; }
+.v3-left-nav ms-navbar-promo-card, .v3-left-nav ms-navbar-disclaimer { display: none !important; }
+
+/* =========================================================
    7. CLEAN MODE (html.aif-clean) — only the conversation
    ========================================================= */
 html.aif-clean ms-header .token-container,
@@ -250,11 +285,11 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
 
 
   // ---------- settings ----------
-  const VERSION = '0.7.1';
+  const VERSION = '0.8.0';
   const KEY = 'aistudioFix.settings';
   const TOOL_NAMES = ['Code execution', 'Grounding with Google Search', 'URL context', 'Structured outputs', 'Function calling'];
   const DEFAULTS = {
-    enabled: true, clean: false, fold: true, width: 900,
+    enabled: true, clean: false, fold: true, width: 900, runSettings: false, home: true, navRecent: true,
     tools: { 'Code execution': true, 'Grounding with Google Search': true, 'URL context': true, 'Structured outputs': false, 'Function calling': false },
   };
   const WIDTHS = [[760, 'Narrow'], [900, 'Normal'], [1100, 'Wide'], [0, 'Full']];
@@ -270,6 +305,7 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
     html.classList.toggle('aif-nofold', !cfg.fold);
     html.style.setProperty('--aif-max', cfg.width ? cfg.width + 'px' : 'none');
     if (typeof renderPanel === 'function') renderPanel();
+    if (typeof renderRecent === 'function' && document.body) renderRecent(true);
   };
 
   // ---------- tools: defaults for a new chat, or applied on demand ----------
@@ -396,6 +432,153 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
     }
   };
 
+
+  // ---------- recent chats (AI Studio's own ListPrompts API, same headers the app uses) ----------
+  const API = 'https://alkalimakersuite-pa.clients6.google.com/$rpc/google.internal.alkali.applications.makersuite.v1.MakerSuiteService/';
+  if (!window.__aistudioFixXhr) {
+    window.__aistudioFixXhr = true;
+    const XP = XMLHttpRequest.prototype, oOpen = XP.open, oSet = XP.setRequestHeader;
+    XP.open = function (m, u) { this.__aifU = String(u || ''); return oOpen.apply(this, arguments); };
+    XP.setRequestHeader = function (k, val) {
+      if (this.__aifU.indexOf('alkalimakersuite') >= 0 && !this.__aifMine) (window.__aistudioFixHdr = window.__aistudioFixHdr || {})[k] = val;
+      return oSet.apply(this, arguments);
+    };
+  }
+  const RKEY = 'aistudioFix.recent';
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem(RKEY) || '[]'); } catch (e) {}
+  let recentAt = 0, recentBusy = false;
+  const fetchRecent = () => new Promise((resolve) => {
+    const hd = window.__aistudioFixHdr;
+    if (!hd || !hd.Authorization) return resolve(false);
+    const x = new XMLHttpRequest();
+    x.__aifMine = true;
+    x.open('POST', API + 'ListPrompts');
+    x.withCredentials = true;
+    for (const k in hd) x.setRequestHeader(k, hd[k]);
+    x.onloadend = () => {
+      try {
+        const list = JSON.parse(x.responseText)[0] || [];
+        recent = list.map((p) => ({ id: String(p[0]).replace('prompts/', ''), title: (p[4] && p[4][0]) || 'Untitled', t: +((p[4] && p[4][4] && p[4][4][0] && p[4][4][0][0]) || 0) }));
+        localStorage.setItem(RKEY, JSON.stringify(recent));
+        resolve(true);
+      } catch (e) { resolve(false); }
+    };
+    x.send('[30]');
+  });
+  const refreshRecent = async (force) => {
+    if (recentBusy || (!force && Date.now() - recentAt < 60000)) return;
+    recentBusy = true;
+    if (await fetchRecent()) { recentAt = Date.now(); renderRecent(true); }
+    recentBusy = false;
+  };
+  const ago = (t) => {
+    const s = Math.max(0, Date.now() / 1000 - t);
+    if (s < 3600) return Math.max(1, Math.round(s / 60)) + 'm';
+    if (s < 86400) return Math.round(s / 3600) + 'h';
+    if (s < 86400 * 30) return Math.round(s / 86400) + 'd';
+    return new Date(t * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  };
+  // in-app navigation: the Angular router follows popstate, so no full reload
+  const go = (href) => { history.pushState(null, '', href); dispatchEvent(new PopStateEvent('popstate', { state: null })); };
+  const chatLinks = (n) => {
+    const cur = (location.pathname.match(/\/prompts\/([^/?]+)/) || [])[1];
+    return recent.slice(0, n).map((c) => h('a', { className: 'aif-chat-link' + (c.id === cur ? ' aif-current' : ''), href: '/prompts/' + c.id, title: c.title },
+      h('span', { className: 'aif-t' }, c.title), h('span', { className: 'aif-ago' }, c.t ? ago(c.t) : '')));
+  };
+  let recentSig = '';
+  const renderRecent = (force) => {
+    const sig = location.pathname + '|' + recent.length + '|' + (recent[0] && recent[0].id + recent[0].t) + '|' + cfg.home + cfg.navRecent + cfg.enabled;
+    if (!force && sig === recentSig) return;
+    recentSig = sig;
+    // home (new chat zero state)
+    const zs = document.querySelector('ms-zero-state');
+    if (zs) {
+      const on = cfg.enabled && cfg.home;
+      zs.classList.toggle('aif-home-on', on);
+      let home = zs.querySelector('.aif-home');
+      if (!on) { if (home) home.remove(); }
+      else {
+        const host = zs.querySelector('.main-content-container') || zs;
+        if (!home) { home = h('div', { className: 'aif-home' }); host.append(home); }
+        const model = modelName();
+        home.replaceChildren(...[
+          h('h2', null, 'New chat'),
+          h('p', { className: 'aif-sub' }, model ? 'with ' + model : ''),
+          recent.length ? h('div', { className: 'aif-label' }, h('span', null, 'Recent'), h('a', { href: '/library' }, 'All history →')) : null,
+          chatLinks(innerWidth < 720 ? 5 : 8),
+          h('div', { className: 'aif-hint' }, h('kbd', null, '/'), ' type  ·  ', h('kbd', null, 'Alt+P'), ' settings  ·  ', h('kbd', null, 'Alt+M'), ' menu'),
+        ].flat().filter(Boolean));
+      }
+    }
+    // left nav
+    const main = document.querySelector('.v3-left-nav ms-nav-items-main-v2');
+    if (main) {
+      let box = main.querySelector(':scope > .aif-nav-recent');
+      if (!(cfg.enabled && cfg.navRecent)) { if (box) box.remove(); }
+      else {
+        if (!box) { box = h('div', { className: 'aif-nav-recent' }); main.append(box); }
+        box.replaceChildren(...(recent.length ? [h('div', { className: 'aif-label' }, 'Recent'), chatLinks(12)].flat() : []));
+      }
+    }
+  };
+  if (window.__aistudioFixNav) document.removeEventListener('click', window.__aistudioFixNav, true);
+  window.__aistudioFixNav = (e) => {
+    const a = e.target.closest && e.target.closest('a.aif-chat-link, .aif-home .aif-label a');
+    if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); e.stopPropagation();
+    go(a.getAttribute('href'));
+    if (innerWidth < 720) { const m = document.querySelector('ms-header button[aria-label="Open navigation menu"]'); const nav = document.querySelector('.v3-left-nav:not(.collapsed)'); if (m && nav) m.click(); }
+  };
+  document.addEventListener('click', window.__aistudioFixNav, true);
+
+  // ---------- run settings closed by default; model shown in the header ----------
+  // the run settings panel holds the model name; it may be gone from the DOM once closed, so remember it
+  const MKEY = 'aistudioFix.models';
+  let modelNames = {};
+  try { modelNames = JSON.parse(localStorage.getItem(MKEY) || '{}'); } catch (e) {}
+  let lastModel = '';
+  const modelName = () => {
+    const t = document.querySelector('ms-run-settings span.title');
+    const sub = document.querySelector('ms-run-settings span.subtitle');
+    if (t && t.textContent.trim()) {
+      lastModel = t.textContent.trim();
+      const slug = sub && sub.textContent.trim();
+      if (slug && modelNames[slug] !== lastModel) { modelNames[slug] = lastModel; try { localStorage.setItem(MKEY, JSON.stringify(modelNames)); } catch (e) {} }
+      return lastModel;
+    }
+    if (lastModel) return lastModel;
+    try {
+      const slug = (JSON.parse(localStorage.getItem('aiStudioUserPreference') || '{}').promptModel || '').replace('models/', '');
+      return modelNames[slug] || slug;
+    } catch (e) { return ''; }
+  };
+  // AI Studio opens the panel on every chat, sometimes seconds after load: keep it closed
+  // until the user opens it (toggle button, model chip or Alt+G) on this page
+  let rsPath = null, rsUser = false;
+  const RS_TOGGLE = 'button[aria-label="Toggle run settings panel"]';
+  if (window.__aistudioFixRsDown) document.removeEventListener('pointerdown', window.__aistudioFixRsDown, true);
+  window.__aistudioFixRsDown = (e) => { if (e.isTrusted && e.target.closest && e.target.closest(RS_TOGGLE + ', .aif-model')) rsUser = true; };
+  document.addEventListener('pointerdown', window.__aistudioFixRsDown, true);
+  const closeRunSettings = () => {
+    if (location.pathname !== rsPath) { rsPath = location.pathname; rsUser = false; if (document.querySelector('ms-run-settings span.title')) lastModel = ''; }
+    if (cfg.runSettings || !cfg.enabled || rsUser) return;
+    const rs = document.querySelector('ms-run-settings.expanded');
+    if (!rs) return;
+    modelName(); // remember the model before the panel goes away
+    const b = rs.querySelector('button[aria-label="Close run settings panel"]');
+    if (b) b.click();
+  };
+  const ensureModelChip = (anchor) => {
+    const name = modelName();
+    let chip = document.querySelector('.aif-model');
+    if (!name || !cfg.enabled) { if (chip) chip.remove(); return anchor; }
+    if (!chip) chip = h('button', { type: 'button', className: 'aif-model', title: 'Model — click for run settings (Alt+G)', on: { click: () => ACTIONS.KeyG() } });
+    if (chip.textContent !== name) chip.textContent = name;
+    if (chip.previousElementSibling !== anchor) anchor.after(chip);
+    return chip;
+  };
+
   // ---------- header button + settings panel ----------
   const UI_ID = 'aistudio-fix-ui';
   const UI_CSS = [
@@ -476,6 +659,9 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
       h('h3', null, 'View'),
       sw('Clean mode', 'Hide tokens, timestamps, feedback, suggestions', () => cfg.clean, (v) => { cfg.clean = v; }),
       sw('Fold reasoning', 'Thoughts and code runs behind one toggle', () => cfg.fold, (v) => { cfg.fold = v; }),
+      sw('Recent chats on new chat page', null, () => cfg.home, (v) => { cfg.home = v; }),
+      sw('Recent chats in the menu', null, () => cfg.navRecent, (v) => { cfg.navRecent = v; }),
+      sw('Open run settings on start', 'Off: the side panel starts closed', () => cfg.runSettings, (v) => { cfg.runSettings = v; }),
       h('div', { className: 'aif-seg', role: 'group', 'aria-label': 'Text width' },
         WIDTHS.map(([w, n]) => h('button', { type: 'button', 'aria-pressed': String(cfg.width === w), on: { click: () => { cfg.width = w; save(); applyCfg(); } } }, n))),
       h('h3', null, 'Tools in a new chat'),
@@ -504,13 +690,14 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
     ensureUiStyle();
     const anchor = document.querySelector('ms-header .toolbar-left .title-tokencount-container');
     if (!anchor) return;
+    const after = ensureModelChip(anchor);
     let b = document.querySelector('.aif-hdr-btn');
-    if (b && b.previousElementSibling === anchor) return;
+    if (b && b.previousElementSibling === after) return;
     if (b) b.remove();
     b = h('button', { type: 'button', className: 'aif-hdr-btn', title: 'Unstudio (Alt+P)', 'aria-label': 'Unstudio settings', 'aria-expanded': String(!panel.hidden) },
       sparkle(), h('span', { className: 'aif-hdr-lbl' }, 'Unstudio'));
     b.classList.toggle('aif-off', !cfg.enabled);
-    anchor.after(b);
+    after.after(b);
   };
 
   // ---------- hotkeys ----------
@@ -538,7 +725,12 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
       cfg.width = w; save(); applyCfg(); toast('Width: ' + n);
     },
     KeyX: () => { cfg.enabled = !cfg.enabled; save(); applyCfg(); groupSteps(); toast('Unstudio ' + (cfg.enabled ? 'on' : 'off')); },
-    KeyG: () => { const b = document.querySelector('ms-header button[aria-label="Toggle run settings panel"]'); if (b) b.click(); },
+    KeyG: () => {
+      rsUser = true;
+      const open = document.querySelector('ms-run-settings.expanded button[aria-label="Close run settings panel"]');
+      const b = open || document.querySelector('ms-header ' + RS_TOGGLE);
+      if (b) b.click();
+    },
     KeyM: () => { const b = document.querySelector('ms-header button[aria-label="Open navigation menu"]'); if (b) b.click(); },
     ArrowUp: () => jumpTurn(-1),
     ArrowDown: () => jumpTurn(1),
@@ -575,11 +767,19 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
     groupSteps();
   };
   document.addEventListener('click', window.__aistudioFixClick, true);
-  document.querySelectorAll('.aif-panel, .aif-hdr-btn, .aif-toast').forEach((el) => el.remove());
+  document.querySelectorAll('.aif-panel, .aif-hdr-btn, .aif-toast, .aif-model, .aif-home, .aif-nav-recent').forEach((el) => el.remove());
   applyCfg();
-  const tick = () => { if (document.body) { applyCfg.done || (applyCfg(), applyCfg.done = true); ensureHeaderButton(); } groupSteps(); ensureTools(); };
+  const tick = () => {
+    if (document.body) { applyCfg.done || (applyCfg(), applyCfg.done = true); ensureHeaderButton(); closeRunSettings(); renderRecent(); refreshRecent(); }
+    groupSteps(); ensureTools();
+  };
+  let lastRoute = location.pathname;
+  setInterval(() => {
+    if (location.pathname !== lastRoute) { lastRoute = location.pathname; tick(); refreshRecent(true); }
+    else if (document.body) closeRunSettings();
+  }, 200);
   tick();
   window.__aistudioFixTimer = setInterval(tick, 700);
-  window.__aistudioFix = { groupSteps, cfg, togglePanel, setTools };
+  window.__aistudioFix = { groupSteps, cfg, togglePanel, setTools, refreshRecent, recent: () => recent };
 
 })();
