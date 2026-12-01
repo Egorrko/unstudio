@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Unstudio
 // @namespace    https://github.com/egorrko/unstudio
-// @version      0.8.0
+// @version      0.8.1
 // @description  AI Studio, unbothered. More text, less chrome, no typing lag (200 ms → 3 ms per key), folded reasoning, clean mode, hotkeys.
 // @author       egorrko
 // @match        https://aistudio.google.com/*
@@ -285,7 +285,7 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
 
 
   // ---------- settings ----------
-  const VERSION = '0.8.0';
+  const VERSION = '0.8.1';
   const KEY = 'aistudioFix.settings';
   const TOOL_NAMES = ['Code execution', 'Grounding with Google Search', 'URL context', 'Structured outputs', 'Function calling'];
   const DEFAULTS = {
@@ -647,7 +647,7 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
   const KEYS = [
     ['Alt+P', 'this panel'], ['Alt+C', 'clean mode'], ['Alt+R', 'expand / fold all reasoning'],
     ['Alt+W', 'text width'], ['Alt+↑ / ↓', 'previous / next answer'], ['Alt+G', 'run settings'],
-    ['Alt+M', 'navigation menu'], ['Alt+X', 'Unstudio on / off'], ['/', 'focus the prompt'],
+    ['Alt+M', 'navigation menu'], ['Alt+N', 'new chat'], ['Alt+X', 'Unstudio on / off'], ['/', 'focus the prompt'],
   ];
   const renderPanel = () => {
     const hb = document.querySelector('.aif-hdr-btn');
@@ -732,6 +732,14 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
       if (b) b.click();
     },
     KeyM: () => { const b = document.querySelector('ms-header button[aria-label="Open navigation menu"]'); if (b) b.click(); },
+    KeyN: () => {
+      // the header's own "New chat" button keeps AI Studio's state handling; the route is the fallback
+      const b = document.querySelector('ms-header button[aria-label="New chat"]');
+      if (b && !b.disabled) b.click(); else if (!/\/prompts\/new_chat/.test(location.pathname)) go('/prompts/new_chat');
+      const t0 = Date.now();
+      const focus = () => { const ta = document.querySelector('ms-prompt-box textarea'); if (ta && /new_chat/.test(location.pathname)) ta.focus(); else if (Date.now() - t0 < 3000) setTimeout(focus, 100); };
+      setTimeout(focus, 100);
+    },
     ArrowUp: () => jumpTurn(-1),
     ArrowDown: () => jumpTurn(1),
   };

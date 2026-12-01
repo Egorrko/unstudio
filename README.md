@@ -60,6 +60,7 @@ Unstudio removes both. On a 48k-token chat: layout per key 30–90 ms → ~1 ms,
 | `Alt+↑` / `Alt+↓` | previous / next answer |
 | `Alt+G` | run settings |
 | `Alt+M` | navigation menu |
+| `Alt+N` | new chat |
 | `Alt+X` | Unstudio on / off, to compare |
 | `/` | focus the prompt |
 
