@@ -4,13 +4,7 @@
 
 A userscript for [Google AI Studio](https://aistudio.google.com). It gives the conversation the screen, folds the machinery, and makes typing instant again. Typing lag in a long chat: **200 ms → 3 ms per key**.
 
-| Before | After |
-|---|---|
-| ![Before](screenshots/before-desktop.png) | ![After](screenshots/after-desktop.png) |
-
-| Phone, before | Phone, after | Settings |
-|---|---|---|
-| ![Phone before](screenshots/before-mobile.png) | ![Phone after](screenshots/after-mobile.png) | ![Settings panel](screenshots/settings-panel.png) |
+![Unstudio: before and after, desktop and phone](screenshots/unstudio-before-after.jpg)
 
 ## Install
 
