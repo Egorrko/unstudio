@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Unstudio
 // @namespace    https://github.com/egorrko/unstudio
-// @version      0.7.0
+// @version      0.7.1
 // @description  AI Studio, unbothered. More text, less chrome, no typing lag (200 ms → 3 ms per key), folded reasoning, clean mode, hotkeys.
 // @author       egorrko
 // @match        https://aistudio.google.com/*
@@ -250,7 +250,7 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
 
 
   // ---------- settings ----------
-  const VERSION = '0.7.0';
+  const VERSION = '0.7.1';
   const KEY = 'aistudioFix.settings';
   const TOOL_NAMES = ['Code execution', 'Grounding with Google Search', 'URL context', 'Structured outputs', 'Function calling'];
   const DEFAULTS = {
@@ -287,6 +287,7 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
     html.classList.add('aif-silent');
     try {
       btn.click();
+      const openedAt = Date.now();
       const dlg = await waitFor(() => document.querySelector(TOOLS_DLG + ' .tools-dialog'));
       if (!dlg) return false;
       for (const name of TOOL_NAMES) {
@@ -297,9 +298,18 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
           await waitFor(() => (sw.getAttribute('aria-checked') === 'true') === want, 1000);
         }
       }
-      btn.click(); // close
-      html.classList.remove('aif-silent');
-      await waitFor(() => !document.querySelector(TOOLS_DLG), 1000);
+      // the button only opens the menu; Escape closes it
+      const esc = () => { const d = document.querySelector(TOOLS_DLG); if (d) d.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true })); };
+      // AI Studio re-opens the menu ~500 ms after the click: wait it out, then close until it stays closed
+      const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+      await sleepMs(Math.max(0, 700 - (Date.now() - openedAt)));
+      for (let i = 0; i < 4; i++) {
+        esc();
+        await waitFor(() => !document.querySelector(TOOLS_DLG), 800);
+        await sleepMs(700);
+        if (!document.querySelector(TOOLS_DLG)) break;
+      }
+      if (document.activeElement === btn) btn.blur();
       return true;
     } finally {
       html.classList.remove('aif-silent');
@@ -570,6 +580,6 @@ html.aif-nofold .aif-steps-toggle { display: none !important; }
   const tick = () => { if (document.body) { applyCfg.done || (applyCfg(), applyCfg.done = true); ensureHeaderButton(); } groupSteps(); ensureTools(); };
   tick();
   window.__aistudioFixTimer = setInterval(tick, 700);
-  window.__aistudioFix = { groupSteps, cfg, togglePanel };
+  window.__aistudioFix = { groupSteps, cfg, togglePanel, setTools };
 
 })();
